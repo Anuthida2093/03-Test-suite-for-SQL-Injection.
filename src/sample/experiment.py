@@ -18,7 +18,7 @@ create_table_statement = """CREATE TABLE IF NOT EXISTS Users (
 
 Users = [
     ('Anuthida', '12345'),
-    ('saeyang', '456789'),
+    ('Saeyang', '456789'),
 ]
 
 #----------------------------------------------------------------------------
@@ -148,7 +148,7 @@ def run_injection_tests():
         # Test 3: Injection in the PASSWORD field instead of the username.
         (
             "Injection via the password field",
-            "saeyang",
+            "Saeyang",
             "anything' OR '1'='1",
             True,
             False,

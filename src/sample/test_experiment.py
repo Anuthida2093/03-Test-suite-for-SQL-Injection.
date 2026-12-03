@@ -45,7 +45,7 @@ INJECTION_CASES = [
         id="tautology-or-1=1-plain",
     ),
     pytest.param(
-        "saeyang", "anything' OR '1'='1",
+        "Saeyang", "anything' OR '1'='1",
         id="injection-in-password-field",
     ),
     pytest.param(
@@ -81,7 +81,7 @@ BYPASS_CASES = [
         id="tautology-or-1=1-plain",
     ),
     pytest.param(
-        "saeyang", "anything' OR '1'='1",
+        "Saeyang", "anything' OR '1'='1",
         id="injection-in-password-field",
     ),
     pytest.param(
@@ -119,7 +119,7 @@ def test_safe_blocks_what_vulnerable_allows(db, username, password):
     "username, password",
     [
         ("Anuthida", "12345"),
-        ("saeyang", "456789"),
+        ("Saeyang", "456789"),
     ],
 )
 def test_valid_login_succeeds(db, username, password):
@@ -158,7 +158,7 @@ def test_injection_does_not_damage_database(db):
         usernames = [row[0] for row in cursor.fetchall()]
 
     # ORDER BY username sorts by Unicode code point: 'A' (65) < 's' (115).
-    assert usernames == ["Anuthida", "saeyang"]
+    assert usernames == ["Anuthida", "Saeyang"]
 
 
 #----------------------------------------------------------------------------
