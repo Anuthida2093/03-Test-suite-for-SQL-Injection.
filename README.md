@@ -1,11 +1,9 @@
 # 03 Test Suite for SQL Injection
 
 โปรเจกต์สาธิตและทดสอบ **SQL Injection** พร้อมการป้องกันด้วย *parameterized queries*
-และชุดทดสอบอัตโนมัติ (pytest) สำหรับส่งเป็นงานในชั้นเรียน
+และชุดทดสอบอัตโนมัติ (pytest)
 
-## 📂 โครงสร้างโปรเจกต์
-
-```
+📂 โครงสร้างโปรเจกต์
 sql-injection/
 ├── README.md
 ├── .gitignore
@@ -16,9 +14,8 @@ sql-injection/
     ├── conftest.py          # ให้ import experiment ได้ทุก path
     ├── pytest.ini           # ตั้งค่า coverage
     └── __init__.py
-```
 
-## 🧩 เนื้อหาในโปรแกรม (`experiment.py`)
+## เนื้อหาในโปรแกรม (`experiment.py`)
 
 | ฟังก์ชัน | หน้าที่ |
 |----------|---------|
@@ -28,7 +25,7 @@ sql-injection/
 | `run_injection_tests()` | รันชุดทดสอบ injection เทียบ vulnerable vs. safe |
 | `login()` | ล็อกอินแบบ interactive |
 
-## 🎯 ชุดทดสอบ SQL Injection
+## ชุดทดสอบ SQL Injection
 
 สาธิตการโจมตี 4 เทคนิค + 1 control:
 
@@ -41,14 +38,14 @@ sql-injection/
 ทุก payload **ทะลุผ่าน** เวอร์ชัน vulnerable แต่ **ถูกบล็อก** ในเวอร์ชัน safe
 → แสดงให้เห็นผล "ก่อน vs. หลัง" การแก้ด้วย parameterized queries
 
-## ▶️ วิธีรันโปรแกรม
+## วิธีรันโปรแกรม
 
 ```bash
 cd src/sample
 python experiment.py
 ```
 
-## ✅ วิธีรันเทสต์ + ดู coverage
+## วิธีรันเทสต์ + ดู coverage
 
 ```bash
 cd src/sample
@@ -60,7 +57,7 @@ python -m pytest
 
 > ต้องติดตั้ง `pytest` และ `pytest-cov` ก่อน: `pip install pytest pytest-cov`
 
-## ⚠️ หมายเหตุด้านความปลอดภัย
+## หมายเหตุด้านความปลอดภัย
 
 `attempt_login_vulnerable()` มีช่องโหว่ **โดยตั้งใจ** เพื่อการเรียนรู้เท่านั้น
 ห้ามนำรูปแบบการต่อ string แบบนี้ไปใช้ใน production — ให้ใช้ parameterized query
