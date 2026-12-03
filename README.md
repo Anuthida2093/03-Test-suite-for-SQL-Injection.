@@ -1,64 +1,51 @@
-# 03 Test Suite for SQL Injection
+# SQL Injection - Test Suite
 
-โปรเจกต์สาธิตและทดสอบ **SQL Injection** พร้อมการป้องกันด้วย *parameterized queries*
-และชุดทดสอบอัตโนมัติ (pytest)
+งานนี้เป็นการต่อยอดจากโปรแกรม SQL Injection ที่เรียนในคลาส โดยเพิ่มชุดทดสอบการโจมตีเข้าไป
 
-📂 โครงสร้างโปรเจกต์
-sql-injection/
-├── README.md
-├── .gitignore
-├── sql-injection.code-workspace
-└── src/sample/
-    ├── experiment.py        # โปรแกรมหลัก
-    ├── test_experiment.py   # ชุดทดสอบ pytest (22 เทสต์)
-    ├── conftest.py          # ให้ import experiment ได้ทุก path
-    ├── pytest.ini           # ตั้งค่า coverage
-    └── __init__.py
+## ทำอะไรไปบ้าง
 
-## เนื้อหาในโปรแกรม (`experiment.py`)
+ของเดิมในคลาสมีแค่หน้า login อันเดียว ผมเลยเพิ่มส่วนทดสอบ SQL Injection เข้าไปหลายแบบ
+เพื่อให้เห็นว่าถ้าเขียนโค้ดไม่ดีจะโดนเจาะได้ยังไง แล้วถ้าแก้ให้ถูกวิธีจะกันได้ยังไง
 
-| ฟังก์ชัน | หน้าที่ |
-|----------|---------|
-| `prepare_data()` | สร้างตาราง `Users` และใส่ข้อมูลตัวอย่าง (Anuthida, saeyang) |
-| `attempt_login_vulnerable()` | ล็อกอินแบบ **มีช่องโหว่** (ต่อ string) — เก็บไว้สาธิตการโจมตี |
-| `attempt_login()` | ล็อกอินแบบ **ปลอดภัย** (parameterized query) |
-| `run_injection_tests()` | รันชุดทดสอบ injection เทียบ vulnerable vs. safe |
-| `login()` | ล็อกอินแบบ interactive |
+payload ที่ลองใส่มี 4 แบบ
+- `' OR '1'='1' --`  (ทำให้เงื่อนไขเป็นจริงเสมอ)
+- `' OR 1=1 --`
+- ใส่ในช่อง password แทน username
+- ใช้ UNION SELECT ปลอมข้อมูลขึ้นมา
 
-## ชุดทดสอบ SQL Injection
+แล้วก็มีเคสที่ login ถูกต้องจริงๆ ไว้เทียบด้วย
 
-สาธิตการโจมตี 4 เทคนิค + 1 control:
+## โค้ดแบ่งเป็น 2 เวอร์ชัน
 
-1. **Tautology** `' OR '1'='1' --`
-2. **Tautology** `' OR 1=1 --`
-3. **Injection ในช่องรหัสผ่าน**
-4. **UNION SELECT** ปลอมแถวข้อมูล
-5. **Legitimate login** (control case)
+ในไฟล์ `experiment.py` ผมทำไว้ 2 แบบให้เทียบกัน
+- `attempt_login_vulnerable()` — แบบเดิมที่เอา input มาต่อ string ตรงๆ อันนี้โดนเจาะได้
+- `attempt_login()` — แก้ใหม่ให้ใช้ parameterized query (`?`) อันนี้กัน injection ได้
 
-ทุก payload **ทะลุผ่าน** เวอร์ชัน vulnerable แต่ **ถูกบล็อก** ในเวอร์ชัน safe
-→ แสดงให้เห็นผล "ก่อน vs. หลัง" การแก้ด้วย parameterized queries
+พอรันจะเห็นว่า payload เดียวกัน ฝั่ง vulnerable ล็อกอินผ่าน แต่ฝั่งที่แก้แล้วโดนปฏิเสธหมด
 
-## วิธีรันโปรแกรม
+## ไฟล์ในโปรเจกต์
 
-```bash
+- `src/sample/experiment.py` — โปรแกรมหลัก
+- `src/sample/test_experiment.py` — เทสต์ที่เขียนด้วย pytest
+- `pytest.ini`, `conftest.py` — ไฟล์ตั้งค่าให้รันเทสต์ได้
+
+## วิธีรัน
+
+รันโปรแกรม
+```
 cd src/sample
 python experiment.py
 ```
 
-## วิธีรันเทสต์ + ดู coverage
-
-```bash
+รันเทสต์
+```
 cd src/sample
 python -m pytest
 ```
 
-ผลลัพธ์: **22 passed**, coverage **95%**
-(รายงาน HTML จะถูกสร้างในโฟลเดอร์ `htmlcov/` — เปิดดูได้ที่ `htmlcov/index.html`)
+เทสต์ผ่านหมด 22 อัน coverage ประมาณ 95%
 
-> ต้องติดตั้ง `pytest` และ `pytest-cov` ก่อน: `pip install pytest pytest-cov`
+## หมายเหตุ
 
-## หมายเหตุด้านความปลอดภัย
-
-`attempt_login_vulnerable()` มีช่องโหว่ **โดยตั้งใจ** เพื่อการเรียนรู้เท่านั้น
-ห้ามนำรูปแบบการต่อ string แบบนี้ไปใช้ใน production — ให้ใช้ parameterized query
-(`attempt_login()`) เสมอ
+ฟังก์ชัน `attempt_login_vulnerable()` ตั้งใจเขียนให้มีช่องโหว่เพื่อใช้สาธิตเฉยๆ
+ของจริงควรใช้ parameterized query เสมอ
